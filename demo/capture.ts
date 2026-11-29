@@ -15,6 +15,12 @@ import { dirname, join, resolve } from "node:path";
 
 const COLUMNS = 84;
 const ROWS = 28;
+// The README shows the GIF at exactly half its pixel size (width="774"), so it
+// stays sharp on Retina screens. Both of the GIF's
+// dimensions must be even for that: 30px with Commit Mono makes 1548x1218.
+// If this, the font or the terminal size changes, set the README's width to
+// half the new GIF width.
+const GIF_FONT_SIZE = 30;
 const START_TIMEOUT_MS = 45_000;
 const UI_TIMEOUT_MS = 12_000;
 const GIF_EXIT_TRIM_SECONDS = 0.6;
@@ -438,7 +444,9 @@ async function main(): Promise<void> {
     writeFileSync(configPath, JSON.stringify({ plugins: [repoRoot] }));
     writeFileSync(
       tmuxConfigPath,
-      "set-option -g remain-on-exit on\nset-option -g status off\n",
+      // RGB passes the theme's 24-bit colours through to the recording;
+      // without it tmux rounds them to the nearest of 256.
+      'set-option -g remain-on-exit on\nset-option -g status off\nset-option -sa terminal-features ",*:RGB"\n',
     );
     await createTempRepository(repoDir);
   } catch (error) {
@@ -561,7 +569,8 @@ async function main(): Promise<void> {
       );
     }
 
-    const attachCommand = `${shellQuote(tmuxBin)} -L ${shellQuote(socket)} attach-session -t ${shellQuote(session)}`;
+    // -u: draw UTF-8 whatever the locale, or tmux shows icons as "_".
+    const attachCommand = `${shellQuote(tmuxBin)} -u -L ${shellQuote(socket)} attach-session -t ${shellQuote(session)}`;
     recorder = spawn(
       [
         asciinema,
@@ -621,6 +630,8 @@ async function main(): Promise<void> {
         String(COLUMNS),
         "--rows",
         String(ROWS),
+        "--font-size",
+        String(GIF_FONT_SIZE),
         "--text-font-family",
         "CommitMono Nerd Font Mono,JetBrains Mono,Fira Code,SF Mono,Menlo,Consolas,DejaVu Sans Mono,Liberation Mono",
         "--idle-time-limit",
