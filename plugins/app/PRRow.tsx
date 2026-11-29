@@ -69,13 +69,14 @@ function indicatorPresentation(
 function ClickableText(props: {
   label: string
   color: string
+  hoverColor?: string
   target: PRLinkTarget
   onClick: (target: PRLinkTarget) => void
 }) {
   const [hovered, setHovered] = createSignal(false)
   return (
     <text
-      fg={props.color}
+      fg={hovered() ? props.hoverColor ?? props.color : props.color}
       selectable={false}
       onMouseOver={(event) => {
         event.stopPropagation()
@@ -101,6 +102,7 @@ function ClickableIndicator(props: {
   gap: number
   color: string
   target: PRLinkTarget
+  hoverColor?: string
   onClick: (target: PRLinkTarget) => void
 }) {
   const [hovered, setHovered] = createSignal(false)
@@ -121,11 +123,17 @@ function ClickableIndicator(props: {
         props.onClick(props.target)
       }}
     >
-      <text fg={props.color} selectable={false}>
+      <text
+        fg={hovered() ? props.hoverColor ?? props.color : props.color}
+        selectable={false}
+      >
         {hovered() ? <u>{props.icon}</u> : props.icon}
       </text>
       <Show when={props.count !== undefined}>
-        <text fg={props.color} selectable={false}>
+        <text
+          fg={hovered() ? props.hoverColor ?? props.color : props.color}
+          selectable={false}
+        >
           {hovered() ? <u>{props.count}</u> : props.count}
         </text>
       </Show>
@@ -158,7 +166,9 @@ export function PRRow(props: {
   showSingleStatusCount: boolean
   statusIndicatorStyles: StatusIndicatorStyles
   statusIndicatorRepeatCap: number
+  accent?: string
 }) {
+  const [iconHovered, setIconHovered] = createSignal(false)
   const [titleHovered, setTitleHovered] = createSignal(false)
   const title = () => truncateTitle(props.pr.title, props.titleWidth)
   const icon = () => props.pr.isMerged
@@ -167,12 +177,17 @@ export function PRRow(props: {
       ? props.icons.draftPR
       : props.pr.isClosed
         ? props.icons.closedPR
-        : props.icons.openPR
+        : props.pr.mergeable !== "MERGEABLE" && props.pr.mergeable !== "CONFLICTING"
+          ? "●"
+          : props.icons.openPR
   const iconColor = () => props.pr.isMerged
     ? props.merged
     : props.pr.isDraft
       ? props.draft
-      : statusColor(mergeReadiness(props.pr), props)
+      : props.pr.isClosed
+        ? props.muted
+        : statusColor(mergeReadiness(props.pr), props)
+  const iconHoverColor = () => props.accent ?? iconColor()
   const checks = () => checkStatusGroups(props.pr)
   const reviews = () => reviewStatusGroups(props.pr)
   const comments = () => commentThreadCounts(props.pr)
@@ -195,21 +210,31 @@ export function PRRow(props: {
       paddingLeft={0}
       paddingRight={0}
     >
-      <box
-        flexDirection="row"
-        gap={1}
-        width="100%"
-        onMouseOver={() => setTitleHovered(true)}
-        onMouseOut={() => setTitleHovered(false)}
-        onMouseUp={() => props.onClick("overview")}
-      >
-        <ClickableText
-          label={icon()}
-          color={iconColor()}
-          target="mergeStatus"
-          onClick={props.onClick}
-        />
-        <text fg={props.text} selectable={false} height={1} wrapMode="none">
+      <box flexDirection="row" gap={1} width="100%">
+        <text
+          fg={iconHovered() ? iconHoverColor() : iconColor()}
+          selectable={false}
+          onMouseOver={() => setIconHovered(true)}
+          onMouseOut={() => setIconHovered(false)}
+          onMouseUp={(event) => {
+            event.stopPropagation()
+            props.onClick("mergeStatus")
+          }}
+        >
+          {iconHovered() ? <u>{icon()}</u> : icon()}
+        </text>
+        <text
+          fg={props.text}
+          selectable={false}
+          height={1}
+          wrapMode="none"
+          onMouseOver={() => setTitleHovered(true)}
+          onMouseOut={() => setTitleHovered(false)}
+          onMouseUp={(event) => {
+            event.stopPropagation()
+            props.onClick("overview")
+          }}
+        >
           {titleHovered() ? <u>{title()}</u> : title()}
         </text>
       </box>
@@ -217,18 +242,21 @@ export function PRRow(props: {
         <ClickableText
           label={`#${props.pr.number}`}
           color={props.muted}
+          hoverColor={props.accent}
           target="overview"
           onClick={props.onClick}
         />
         <ClickableText
           label={`+${props.pr.additions}`}
           color={props.pass}
+          hoverColor={props.accent}
           target="files"
           onClick={props.onClick}
         />
         <ClickableText
           label={`-${props.pr.deletions}`}
           color={props.fail}
+          hoverColor={props.accent}
           target="files"
           onClick={props.onClick}
         />
