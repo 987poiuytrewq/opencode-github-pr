@@ -463,6 +463,16 @@ describe("DashboardView render", () => {
     expect(frame).toContain("C Closed feature")
   })
 
+  test("uses a neutral open indicator when mergeability is unknown", async () => {
+    const r = await renderState(okState({
+      prs: [makeTUIPR({ mergeable: "UNKNOWN" })],
+    }), {
+      options: { icons: { openPR: "!" } },
+    })
+    await r.flush()
+    expect(captureFrame(r)).toContain("● Test PR")
+  })
+
   test("hides zero comment counts and only shows non-zero comment statuses", async () => {
     const r = await renderState(okState({
       prs: [makeTUIPR({
@@ -944,7 +954,7 @@ describe("DashboardView mouse interaction", () => {
     expect(statusCycles).toBe(1)
   })
 
-  test("each filter turns white only while hovered", async () => {
+  test("each filter switches to normal text only while hovered", async () => {
     const r = await renderState(okState())
     await r.flush()
     const filterSpan = (label: string) =>
@@ -967,6 +977,18 @@ describe("DashboardView mouse interaction", () => {
     await r.flush()
     expect(filterSpan("branch")?.fg).toEqual(scopeDefault?.fg)
     expect(filterSpan("open")?.fg).not.toEqual(statusDefault?.fg)
+  })
+
+  test("clickable PR text underlines on hover", async () => {
+    const r = await renderState(okState())
+    await r.flush()
+    const lines = r.captureCharFrame().split("\n")
+    const row = lines.findIndex((line) => line.includes("#10"))
+    const x = lines[row].indexOf("#10")
+    await r.mockMouse.moveTo(x, row)
+    await r.flush()
+    const hovered = r.captureSpans().lines.flatMap((line) => line.spans)
+    expect(hovered.some((span) => (span.attributes & 8) !== 0 && span.text.includes("#10"))).toBe(true)
   })
 
   test("clicking the PR number opens the overview without triggering the row click twice", async () => {
