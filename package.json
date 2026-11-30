@@ -36,7 +36,7 @@
     "test:integration": "make test-integration",
     "test:e2e": "make test-e2e",
     "test:watch": "make test-watch",
-    "build:tui": "bun build plugins/pr-dashboard.tui.tsx --outfile dist/pr-dashboard.tui.js --target bun --external @opencode/plugin/tui --external @opentui/core --external @opentui/solid --external @opencode/theme/tui --external solid-js",
+    "build:tui": "bun run scripts/build-tui.ts",
     "prepare": "bun run build:tui",
     "typecheck": "make typecheck",
     "format:check": "make format-check"
