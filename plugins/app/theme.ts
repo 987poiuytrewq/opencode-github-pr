@@ -7,6 +7,7 @@ export const DEFAULT_SKIN = {
   panelAlt: "#1d1d1d",
   text: "#e5e5e5",
   muted: "#888888",
+  faint: "#666666",
   accent: "#5f87ff",
   success: "#5fbf5f",
   warning: "#d8a657",
@@ -19,6 +20,7 @@ export type Skin = {
   panelAlt: string
   text: string
   muted: string
+  faint: string
   accent: string
   success: string
   warning: string
@@ -42,6 +44,7 @@ export function skin(t: ResolvedTheme, overrides: Partial<Skin> = {}): Skin {
     panelAlt: toHex(t.background.raised.base),
     text: toHex(t.text.base),
     muted: toHex(t.text.muted),
+  faint: toHex(t.text.muted),
     accent: toHex(t.text.action.primary.base),
     success: toHex(t.text.feedback.success.base),
     warning: toHex(t.text.feedback.warning.base),
