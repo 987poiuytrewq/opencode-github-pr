@@ -77,6 +77,24 @@ function gitPaths(cwd: string): { gitDir: string; commonDir: string } | null {
       // A malformed marker may be inside a parent repository; keep searching.
     }
 
+    // OpenCode may be launched from a directory containing both a .bare
+    // common git directory and one or more linked worktrees (for example,
+    // ./project/.bare and ./project/main). Recognize that conventional
+    // sibling repository layout as well.
+    const bareGitDir = join(directory, ".bare")
+    try {
+      if (
+        existsSync(join(bareGitDir, "HEAD")) &&
+        existsSync(join(bareGitDir, "config")) &&
+        existsSync(join(bareGitDir, "objects")) &&
+        existsSync(join(bareGitDir, "refs"))
+      ) {
+        return { gitDir: bareGitDir, commonDir: bareGitDir }
+      }
+    } catch {
+      // Keep walking if the conventional bare directory is malformed.
+    }
+
     const parent = resolve(directory, "..")
     if (parent === directory) return null
     directory = parent
