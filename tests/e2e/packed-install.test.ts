@@ -312,7 +312,10 @@ describe.skipIf(!enabled)("E2E: npm-packed plugin installation", () => {
     const cachedTuiPath = join(cachedPackage, "dist", "pr-dashboard.tui.js");
     expect(existsSync(cachedTuiPath)).toBe(true);
     const cachedTui = readFileSync(cachedTuiPath, "utf8");
-    expect(cachedTui).toContain('from "@opentui/solid/jsx-dev-runtime"');
+    // The bundle must be compiled with Solid's JSX transform (reactive), not
+    // the plain jsx-dev-runtime, or it behaves differently from local source.
+    expect(cachedTui).toContain("createComponent");
+    expect(cachedTui).not.toContain("jsx-dev-runtime");
     expect(cachedTui).not.toContain('from "@opentui/core"');
     expect(cachedTui).not.toContain('from "@opencode/theme/tui"');
     // OpenCode's npm cache is a sibling of the host project. Point the
