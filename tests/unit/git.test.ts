@@ -35,6 +35,50 @@ describe("parseGitHubRemote", () => {
 })
 
 describe("detectRepo", () => {
+  test("detects the bare common repo beside a linked worktree", () => {
+    const root = mkdtempSync(join(tmpdir(), "pr-dash-bare-worktree-"))
+    const worktree = join(root, "main")
+    const commonGitDir = join(root, ".bare")
+    const worktreeGitDir = join(commonGitDir, "worktrees", "main")
+    mkdirSync(worktree, { recursive: true })
+    mkdirSync(worktreeGitDir, { recursive: true })
+    mkdirSync(join(commonGitDir, "objects"), { recursive: true })
+    mkdirSync(join(commonGitDir, "refs"), { recursive: true })
+    writeFileSync(join(worktree, ".git"), `gitdir: ${worktreeGitDir}\n`)
+    writeFileSync(join(worktreeGitDir, "commondir"), "../..\n")
+    writeFileSync(join(worktreeGitDir, "HEAD"), "ref: refs/heads/main\n")
+    writeFileSync(join(commonGitDir, "HEAD"), "ref: refs/heads/main\n")
+    writeFileSync(
+      join(commonGitDir, "config"),
+      `[core]\n\tbare = true\n[remote "origin"]\n\turl = git@github.com:foo/bar.git\n`,
+    )
+
+    try {
+      expect(detectRepo(worktree)).toEqual({ owner: "foo", repo: "bar" })
+      expect(currentBranch(worktree)).toBe("main")
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  test("detects the bare repo from its parent directory", () => {
+    const root = mkdtempSync(join(tmpdir(), "pr-dash-bare-parent-"))
+    const commonGitDir = join(root, ".bare")
+    mkdirSync(join(commonGitDir, "objects"), { recursive: true })
+    mkdirSync(join(commonGitDir, "refs"), { recursive: true })
+    writeFileSync(join(commonGitDir, "HEAD"), "ref: refs/heads/main\n")
+    writeFileSync(
+      join(commonGitDir, "config"),
+      `[core]\n\tbare = true\n[remote "origin"]\n\turl = https://github.com/foo/bar.git\n`,
+    )
+
+    try {
+      expect(detectRepo(root)).toEqual({ owner: "foo", repo: "bar" })
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
   test("reads .git/config and returns owner/repo", () => {
     const dir = makeFakeRepo("foo", "bar")
     try {
