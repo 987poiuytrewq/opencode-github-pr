@@ -233,7 +233,8 @@ export function DashboardView(props: {
           icon={props.icons.loading}
           title="Loading PRs"
           titleColor={sk().muted}
-          descriptionColor={sk().muted}
+          description="Checking GitHub…"
+          descriptionColor={sk().faint}
         />
       </Show>
 
@@ -252,7 +253,7 @@ export function DashboardView(props: {
           title="No GitHub repo"
           description="Add a GitHub remote or switch to the right project."
           titleColor={sk().muted}
-          descriptionColor={sk().muted}
+          descriptionColor={sk().faint}
         />
       </Show>
 
@@ -262,7 +263,7 @@ export function DashboardView(props: {
           title={errorPresentation().title}
           description={errorPresentation().description}
           titleColor={sk().error}
-          descriptionColor={sk().muted}
+          descriptionColor={sk().faint}
         />
       </Show>
 
@@ -279,7 +280,7 @@ export function DashboardView(props: {
           icon={props.icons.info}
           title={errorMessages.noMatchingPRs}
           titleColor={sk().muted}
-          descriptionColor={sk().muted}
+          descriptionColor={sk().faint}
         />
       </Show>
 

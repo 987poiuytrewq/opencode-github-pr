@@ -181,6 +181,6 @@ describe("dashboard options", () => {
       colors: {},
       icons: DEFAULT_ICONS,
     })
-    expect(Object.keys(DEFAULT_SKIN)).toHaveLength(9)
+    expect(Object.keys(DEFAULT_SKIN)).toHaveLength(10)
   })
 })

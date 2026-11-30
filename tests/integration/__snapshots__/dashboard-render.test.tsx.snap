@@ -4,7 +4,7 @@ exports[`DashboardView render loading state 1`] = `
 "Pull Requests                         branch open
 
 󰔟 Loading PRs
-
+  Checking GitHub…
 
 
 
