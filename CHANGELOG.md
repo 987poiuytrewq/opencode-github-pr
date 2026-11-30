@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## [0.3.0] - 2026-11-30
+
+### Fixed
+
+- Build the published TUI bundle with Solid's JSX transform so the npm package behaves like loading from source. Previously hover feedback, title truncation (including on terminal resize), and status icons did not update when installed from npm.
+
+### Changed
+
+- Render status message descriptions (for example "Checking GitHub…") in the theme's faint text colour.
+
 ## [0.2.3] - 2026-11-29
 
 ### Fixed
